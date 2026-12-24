@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "@wanteddev/wds/global.css" layer(base);
 
-/* Figma "UI 최종 디자인"(페이지 404:10893)의 Foundation(410:11069) — 로컬 변수 컬렉션 "모여락 UI".
+/* Figma "기타 연습 앱 MVP"(페이지 679:10893)와 "UI 최종 디자인"(404:10893)의 Foundation(410:11069) — 로컬 변수 컬렉션 "모여락 UI".
    음악 앱(Spotify·YouTube Music·멜론)처럼 중립 검정 바탕에, 포인트는 발표 표지 주홍(#C64537) 하나다.
    WDS 시맨틱 변수 값을 이 팔레트로 덮어써서 Button/TopNavigation/Tab 같은 WDS 컴포넌트가 별도 색
    prop 없이도 같은 색을 쓰게 한다. 화면 파일에는 #색을 쓰지 않고 아래 Tailwind 토큰만 쓴다. */
@@ -56,24 +56,31 @@
   --color-line-neutral: var(--semantic-line-normal-neutral);
   --color-line-solid: var(--semantic-line-solid-neutral);
 
-  /* accent/red(포인트 주홍)와 accent/text(어두운 바탕 위 주홍 글자 — '오늘'·'내 팀'·D-8) */
+  /* accent/red(포인트 주홍)와 accent/text(어두운 바탕 위 주홍 글자 ) */
   --color-accent: var(--semantic-primary-normal);
   --color-accent-strong: var(--semantic-primary-strong);
   --color-accent-text: #e35a44;
 
-  /* 상태색 — Status(분석 완료=positive, 분석 중·모집 중=progress, 실패=negative) */
+  /* 상태색 — positive=맞음, progress=진행 중·통과 못 함, negative=틀림 */
   --color-status-positive: #5b9bff;
   --color-status-progress: #ff9f3d;
   --color-status-negative: #e35a44;
 
-  /* 커버(앨범 아트) 바탕 — 파트별 색은 src/components/music/Cover.tsx가 고른다. */
+  /* 커버(앨범 아트) 바탕 — 코스마다 하나씩 쓴다(src/components/music/Cover.tsx). */
   --color-cover-red: #3f1a1c;
   --color-cover-blue: #18253d;
   --color-cover-green: #16301f;
   --color-cover-violet: #2a1f3d;
   --color-cover-teal: #12333a;
-  /* 커버 글로우(상세 화면 위쪽 그라데이션) — 대부분 커버색 그대로지만 teal만 더 밝은 값을 쓴다. */
-  --color-cover-glow-teal: #2b7480;
+
+  /* 코스 맵 — 바탕 그라데이션과 아직 가지 않은 길 */
+  --color-map-top: #272334;
+  --color-map-middle: #1b1a24;
+  --color-map-bottom: #121216;
+  --color-map-path: #3a3745;
+
+  /* 켜진 스위치(마이페이지 푸시 알림) */
+  --color-switch-on: #3385ff;
 
   --color-static-white: var(--semantic-static-white);
   --color-static-black: var(--semantic-static-black);
@@ -82,9 +89,9 @@
   --color-kakao: #fee500;
   --color-kakao-label: rgba(0, 0, 0, 0.85);
 
-  /* 숫자(시간·날짜·통계)·커버 파트 글자·워드마크용 브랜드 글꼴. index.html에서 불러온다. */
+  /* 숫자·코드 이름·커버 제목용 브랜드 글꼴. index.html에서 불러온다. */
   --font-number: "Archivo Black", "Pretendard JP", sans-serif;
-  /* Figma "모여락/Number" — 날짜·통계 숫자(22/26)와 오늘 합주 카드의 큰 시간(52) */
+  /* Figma "모여락/Number" — 통계 숫자(22/26)와 연속 연습일(52) */
   --text-number: 1.375rem;
   --text-number--line-height: 1.625rem;
   --text-number--letter-spacing: -0.02em;
@@ -93,11 +100,11 @@
   --text-number-lg--letter-spacing: -0.03em;
 }
 
-/* 커버 안 파트 글자(Vocal · Electric Guitar …) — 커버 크기에 비례해야 해서(56px에 10px, 132px에 24px)
+/* 커버 안 곡 제목 — 커버 크기에 비례해야 해서(56px에 10px, 132px에 24px)
    컨테이너 폭 기준 단위를 쓴다. Cover가 container-type: inline-size를 켠다. */
 @utility cover-label {
   font-family: var(--font-number);
-  font-size: 18cqw;
+  font-size: 12.6cqw;
   line-height: 0.95;
   letter-spacing: -0.03em;
   left: 8cqw;
@@ -114,19 +121,11 @@
   );
 }
 
-/* 탭 화면 위쪽 은은한 주홍 그라데이션(Stage Glow, 17%)과 상세 화면의 커버색 그라데이션(Cover Glow, 34%) */
-@utility stage-glow {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-accent) 17%, transparent) 0%,
-    transparent 100%
-  );
-}
-
+/* 화면 위쪽 그라데이션 — 홈은 붉은 커버색, 코스 만드는 중은 푸른 커버색에서 바탕으로 사라진다 */
 @utility cover-glow-red {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-cover-red) 34%, transparent) 0%,
+    var(--color-cover-red) 0%,
     transparent 100%
   );
 }
@@ -134,52 +133,28 @@
 @utility cover-glow-blue {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-cover-blue) 34%, transparent) 0%,
+    var(--color-cover-blue) 0%,
     transparent 100%
   );
 }
 
-@utility cover-glow-green {
+/* 코스 맵(09-A3 · 10-A3) 바탕 — 길을 따라 위로 갈수록 밝은 보라 */
+@utility stage-map {
   background-image: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-cover-green) 34%, transparent) 0%,
-    transparent 100%
+    var(--color-map-top) 0%,
+    var(--color-map-middle) 55%,
+    var(--color-map-bottom) 100%
   );
 }
 
-@utility cover-glow-violet {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-cover-violet) 34%, transparent) 0%,
-    transparent 100%
-  );
+/* 맵 바탕 이모지의 흐림 */
+@utility blur-emoji {
+  filter: blur(3px);
 }
 
-@utility cover-glow-teal {
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--color-cover-glow-teal) 34%, transparent) 0%,
-    transparent 100%
-  );
-}
-
-/* 하단 탭 위에 떠 있는 미니 플레이어 뒤로 깔리는 페이드(Music/Bottom Fade) */
-@utility bottom-fade {
-  background-image: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--color-background) 92%, transparent) 50%,
-    var(--color-background) 100%
-  );
-}
-
-/* 미니 플레이어 바탕 — 지금 듣는 녹음의 커버색 위에 검정 35% */
-@utility mini-player-dim {
-  background-image: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35));
-}
-
-/* 오늘 합주 카드(Today Card) — 주홍 위에 오른쪽 아래로 검정 50%, 왼쪽 위 흰 광택 8% */
-@utility today-card {
+/* 연속 연습 카드(02 홈) — 주홍 위에 오른쪽 아래로 검정 50%, 왼쪽 위 흰 광택 8% */
+@utility streak-card {
   background-color: var(--color-accent);
   background-image:
     linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 50%),
@@ -209,10 +184,6 @@
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-@utility h-safe-bottom {
-  height: env(safe-area-inset-bottom, 0px);
-}
-
 @utility pb-safe-bottom {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -224,119 +195,6 @@
 
   &::-webkit-scrollbar {
     display: none;
-  }
-}
-
-/* ── 화면 전환(Shared Axis X) ───────────────────────────────────────────────────
-   Bottom Nav로 탭을 바꿀 때 이전 화면은 페이드아웃하며 진행 방향으로 밀려 나가고 새 화면이
-   반대쪽에서 밀려 들어온다 — Material Motion의 "shared axis" 패턴이다(탭끼리 좌우 순서라는
-   공간적 관계가 있으므로 fade through가 아니라 shared axis가 맞다).
-   브라우저의 View Transitions API로 구현하고, 전환을 시작하는 쪽은 ScreenLayout이다.
-
-   프레임 전체(헤더·배경 글로우·본문)가 함께 움직이고 Bottom Nav만 제자리에 남는다. */
-@utility view-transition-frame {
-  view-transition-name: screen-frame;
-}
-
-@utility view-transition-bottom-nav {
-  view-transition-name: bottom-nav;
-}
-
-/* 프레임을 따로 찍으므로 루트 스냅샷(= 프레임 바깥 body 배경)은 움직일 게 없다. */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-}
-
-/* 기본값인 plus-lighter 블렌딩은 제자리 크로스페이드용이라, 서로 지나가는 두 화면이 겹치는
-   동안 색이 더해져 떠 보인다. 직접 애니메이션을 줄 때는 normal로 되돌린다. */
-::view-transition-image-pair(screen-frame) {
-  isolation: auto;
-}
-
-::view-transition-old(screen-frame),
-::view-transition-new(screen-frame) {
-  mix-blend-mode: normal;
-}
-
-/* Material 스펙대로 300ms 동안 30px 이동하고, 나가는 화면은 앞 30%(90ms)에 먼저 사라진 뒤
-   들어오는 화면이 나타난다 — 두 화면이 동시에 진하게 겹치지 않아 어수선해 보이지 않는다. */
-@keyframes screen-exit-forward {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  30% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-}
-
-@keyframes screen-enter-forward {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  30% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes screen-exit-back {
-  from {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  30% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-}
-
-@keyframes screen-enter-back {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  30% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-::view-transition-old(screen-frame) {
-  animation: 300ms cubic-bezier(0.2, 0, 0, 1) both screen-exit-forward;
-}
-
-::view-transition-new(screen-frame) {
-  animation: 300ms cubic-bezier(0.2, 0, 0, 1) both screen-enter-forward;
-}
-
-:root[data-nav-direction="back"]::view-transition-old(screen-frame) {
-  animation-name: screen-exit-back;
-}
-
-:root[data-nav-direction="back"]::view-transition-new(screen-frame) {
-  animation-name: screen-enter-back;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(screen-frame),
-  ::view-transition-new(screen-frame) {
-    animation-duration: 1ms;
   }
 }
 
@@ -419,128 +277,6 @@
   }
   @media (prefers-reduced-motion: reduce) {
     & > rect {
-      animation: none;
-    }
-  }
-}
-
-/* LoaderWave: 녹음 파형처럼 막대 5개가 차례로 늘었다 줄었다 한다(2.4초 반복, 버튼·목록용). */
-@keyframes loader-wave-1 {
-  0% {
-    transform: scaleY(0.35);
-  }
-  12.5% {
-    transform: scaleY(1);
-  }
-  25% {
-    transform: scaleY(0.5);
-  }
-  37.5% {
-    transform: scaleY(0.8);
-  }
-  50%,
-  100% {
-    transform: scaleY(0.35);
-  }
-}
-
-@keyframes loader-wave-2 {
-  0% {
-    transform: scaleY(0.7);
-  }
-  12.5% {
-    transform: scaleY(0.4);
-  }
-  25% {
-    transform: scaleY(1);
-  }
-  37.5% {
-    transform: scaleY(0.45);
-  }
-  50%,
-  100% {
-    transform: scaleY(0.7);
-  }
-}
-
-@keyframes loader-wave-3 {
-  0% {
-    transform: scaleY(1);
-  }
-  12.5% {
-    transform: scaleY(0.55);
-  }
-  25% {
-    transform: scaleY(0.4);
-  }
-  37.5%,
-  100% {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes loader-wave-4 {
-  0% {
-    transform: scaleY(0.5);
-  }
-  12.5% {
-    transform: scaleY(0.9);
-  }
-  25% {
-    transform: scaleY(0.6);
-  }
-  37.5% {
-    transform: scaleY(0.35);
-  }
-  50%,
-  100% {
-    transform: scaleY(0.5);
-  }
-}
-
-@keyframes loader-wave-5 {
-  0% {
-    transform: scaleY(0.8);
-  }
-  12.5% {
-    transform: scaleY(0.35);
-  }
-  25% {
-    transform: scaleY(0.85);
-  }
-  37.5% {
-    transform: scaleY(0.6);
-  }
-  50%,
-  100% {
-    transform: scaleY(0.8);
-  }
-}
-
-@utility loader-wave {
-  & > span {
-    transform-origin: center;
-    animation-duration: 2.4s;
-    animation-iteration-count: infinite;
-    animation-timing-function: ease-in-out;
-  }
-  & > span:nth-child(1) {
-    animation-name: loader-wave-1;
-  }
-  & > span:nth-child(2) {
-    animation-name: loader-wave-2;
-  }
-  & > span:nth-child(3) {
-    animation-name: loader-wave-3;
-  }
-  & > span:nth-child(4) {
-    animation-name: loader-wave-4;
-  }
-  & > span:nth-child(5) {
-    animation-name: loader-wave-5;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    & > span {
       animation: none;
     }
   }
