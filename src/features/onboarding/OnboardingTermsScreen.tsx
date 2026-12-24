@@ -60,7 +60,7 @@ function OnboardingTermsScreen() {
   const signup = () => {
     navigate("/onboarding/nickname", {
       replace: true,
-      state: { nickname: kakaoNickname },
+      state: { loginMethod: "kakao", nickname: kakaoNickname },
     });
   };
 
