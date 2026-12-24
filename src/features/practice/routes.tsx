@@ -1,34 +1,27 @@
 import type { RouteObject } from "react-router-dom";
 
-import type { ScreenRouteHandle } from "@/app/ScreenLayoutRoute";
-import PracticeDetailScreen from "@/features/practice/PracticeDetailScreen";
-import PracticeListScreen from "@/features/practice/PracticeListScreen";
-import PracticeNewScreen from "@/features/practice/PracticeNewScreen";
+import PerformanceScreen from "@/features/practice/PerformanceScreen";
+import PracticeScreen from "@/features/practice/PracticeScreen";
+import ResultScreen from "@/features/practice/ResultScreen";
 
-// 연습 분석(서버 §13 practice) — 개인 연습 녹음을 올려 원곡과 비교한 AI 피드백을 받는다. 녹음은 올린
-// 본인만 본다. 홈 '다시 듣기'·미니 플레이어에서 들어온다(하단 탭은 홈).
-// - /practice(Figma 10, 비었을 때 15): 내 녹음 목록 + 새 연습 분석. 분석 중인 녹음이 있으면 5초마다 다시 읽는다.
-// - /practice/new(Figma 11, 파트 고르기는 25 시트): 곡 · 내 파트 · 녹음 파일 → 분석하기(업로드 → 202
-//   SUBMITTED) → 그 녹음 상세로 replace
-// - /practice/:recordingId: 서버 상태로 그린다. SUBMITTED·ANALYZING = 29 비교 중(5초마다 다시 조회하다
-//   DONE·FAILED면 멈춘다), DONE = 05 결과(바닥 패널을 누르면 18 구간 피드백 시트), FAILED = 30 실패
-//   (다시 분석 = retry 202 → 29)
-// 진행 중인 분석은 한 사람당 하나라 분석 요청·다시 요청이 409 PRACTICE_ANALYSIS_IN_PROGRESS일 수 있다 —
-// 시트로 알리고 목록에서 찾은 진행 중인 녹음으로 보낸다.
+// 연습. 코스 맵의 구간 시작 시트에서 백킹(backing)/리드(lead)를 골라 들어온다.
+// - /practice: 파트별 연습 — 단계 목록은 practiceSteps.ts. 지금 단계는 ?step=으로 남긴다.
+//   백킹 = 코드마다 11~15 → 17-B 손 움직임 → 17-A 악보 → 17-C 코드 진행 → 17-D 흐르는 블록
+//   리드 = 18-C 지판 → 18-B 오선보+타브 → 18-A 흐르는 타브(앞 두 마디, 뒤 두 마디)
+// - /play: 구간 연주(19 · 20). section이 full이면 전체 곡 연주
+// - /result: 결과(21 · 22)와 채점 내역 시트(23 · 24)
+// 셋은 서로 바꿔치기(replace)로 넘어가서 뒤로 가면 언제나 코스 맵이다.
 export const practiceRoutes: RouteObject[] = [
   {
-    element: <PracticeListScreen />,
-    handle: { hasMiniPlayer: true } satisfies ScreenRouteHandle,
-    path: "/practice",
+    element: <PracticeScreen />,
+    path: "/course/:courseId/practice/:section/:part",
   },
   {
-    element: <PracticeNewScreen />,
-    handle: { hasBottomNav: false } satisfies ScreenRouteHandle,
-    path: "/practice/new",
+    element: <PerformanceScreen />,
+    path: "/course/:courseId/play/:section/:part",
   },
   {
-    element: <PracticeDetailScreen />,
-    handle: { hasBottomNav: false } satisfies ScreenRouteHandle,
-    path: "/practice/:recordingId",
+    element: <ResultScreen />,
+    path: "/course/:courseId/result/:section/:part",
   },
 ];
