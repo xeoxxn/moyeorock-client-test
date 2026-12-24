@@ -1,15 +1,14 @@
-import { Typography, WithInteraction } from "@wanteddev/wds";
+import { Typography } from "@wanteddev/wds";
 
-// Figma "Stat"(553:23030) — 숫자(브랜드 글꼴 22) + 작은 라벨. 마이의 연습 분석·팔로잉·저장한 곡.
+// 숫자(브랜드 글꼴 22) + 작은 라벨. 마이페이지의 연속 연습일·코스·통과한 구간.
 interface StatProps {
   value: number;
   label: string;
-  onClick?: () => void;
 }
 
-function Stat({ label, onClick, value }: StatProps) {
-  const content = (
-    <>
+function Stat({ label, value }: StatProps) {
+  return (
+    <div className="flex flex-1 flex-col gap-0.5">
       <span className="font-number text-label-strong text-number">{value}</span>
       <Typography
         as="span"
@@ -19,22 +18,7 @@ function Stat({ label, onClick, value }: StatProps) {
       >
         {label}
       </Typography>
-    </>
-  );
-
-  if (!onClick) {
-    return <div className="flex flex-1 flex-col gap-0.5">{content}</div>;
-  }
-  return (
-    <WithInteraction variant="light">
-      <button
-        className="flex flex-1 flex-col items-start gap-0.5 text-left"
-        onClick={onClick}
-        type="button"
-      >
-        {content}
-      </button>
-    </WithInteraction>
+    </div>
   );
 }
 

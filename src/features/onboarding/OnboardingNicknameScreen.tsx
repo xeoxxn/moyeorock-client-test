@@ -13,25 +13,27 @@ import BottomActionArea from "@/components/ui/BottomActionArea";
 import { fieldLabelSx } from "@/components/ui/FieldLabel";
 import ScreenBody from "@/components/ui/ScreenBody";
 import ScreenHeader from "@/components/ui/ScreenHeader";
-import StepProgress from "@/components/ui/StepProgress";
 import { useScreenHeader } from "@/components/ui/useScreenHeader";
 import StepHeading from "@/features/onboarding/components/StepHeading";
-import { isNicknameTaken } from "@/mocks/selectors";
+import { isNicknameTaken } from "@/lib/course/mockCourses";
+import { startAsNewUser } from "@/lib/course/store";
+import type { LoginMethod } from "@/lib/course/types";
 
 interface NicknameLocationState {
   /** 카카오 닉네임(약관 동의) 또는 이메일 가입 이름 — 서버가 임시 닉네임으로 쓰는 값 */
   nickname?: string;
+  loginMethod?: LoginMethod;
 }
 
 type CheckResult = "available" | "taken";
 
-// 프로필 설정 3단계 중 1단계(Figma 22와 같은 모양 — 진행 바 + 질문 + 입력). 입력칸 안 "중복 확인"을
-// 통과한 닉네임일 때만 다음으로 넘어가고, 닉네임을 고치면 다시 확인해야 한다.
+// 가입의 마지막 단계(질문 + 입력). 입력칸 안 "중복 확인"을 통과한 닉네임일 때만 넘어가고, 닉네임을
+// 고치면 다시 확인해야 한다.
 function OnboardingNicknameScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const initialNickname =
-    (location.state as NicknameLocationState | null)?.nickname ?? "";
+  const state = location.state as NicknameLocationState | null;
+  const initialNickname = state?.nickname ?? "";
   const [nickname, setNickname] = useState(initialNickname);
   // 어떤 닉네임을 확인했는지까지 들고 있어야 입력이 바뀌면 결과를 무효로 볼 수 있다.
   const [checked, setChecked] = useState<{
@@ -51,13 +53,21 @@ function OnboardingNicknameScreen() {
     });
   };
 
+  // 새로 가입한 사람은 코스가 없는 홈(Figma 03)에서 시작한다.
+  const finish = () => {
+    startAsNewUser({
+      loginMethod: state?.loginMethod ?? "email",
+      nickname: trimmed,
+    });
+    navigate("/onboarding/complete", { replace: true });
+  };
+
   return (
     <>
       <ScreenBody className="px-5 pt-5">
-        <StepProgress current={1} total={3} />
-        <div className="mt-8 mb-8">
+        <div className="mb-8">
           <StepHeading
-            description="모임과 팀에서 보여질 이름이에요"
+            description="홈과 마이페이지에 보이는 이름이에요"
             title="어떻게 불러드릴까요?"
           />
         </div>
@@ -104,7 +114,7 @@ function OnboardingNicknameScreen() {
       <BottomActionArea
         disabled={result !== "available"}
         label="다음"
-        onClick={() => navigate("/onboarding/session")}
+        onClick={finish}
       />
     </>
   );

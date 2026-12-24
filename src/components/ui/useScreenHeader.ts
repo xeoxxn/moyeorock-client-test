@@ -3,7 +3,7 @@ import { useContext, useEffect } from "react";
 
 import {
   type ScreenBackdrop,
-  ScreenChromeContext,
+  ScreenBackdropContext,
   ScreenHeaderContext,
 } from "@/components/ui/screenHeaderContext";
 
@@ -25,17 +25,16 @@ export function useScreenHeader(header: ReactNode) {
   }, [header, setHeader]);
 }
 
-/** 화면 위쪽 그라데이션(Stage Glow · Cover Glow)을 정한다. */
-export function useScreenBackdrop(backdrop: ScreenBackdrop | null) {
-  const chrome = useContext(ScreenChromeContext);
+/** 화면 위쪽 그라데이션을 정한다. */
+export function useScreenBackdrop(backdrop: ScreenBackdrop) {
+  const setBackdrop = useContext(ScreenBackdropContext);
 
-  if (!chrome) {
+  if (!setBackdrop) {
     throw new Error(
       "useScreenBackdrop은 ScreenLayout의 하위 라우트에서만 쓸 수 있다",
     );
   }
 
-  const { setBackdrop } = chrome;
   useEffect(() => {
     setBackdrop(backdrop);
     return () => setBackdrop(null);

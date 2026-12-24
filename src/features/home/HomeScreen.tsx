@@ -1,204 +1,169 @@
-import { IconBell } from "@wanteddev/wds-icon";
+import { Button, Typography, WithInteraction } from "@wanteddev/wds";
+import { IconBell, IconPlus, IconSetting } from "@wanteddev/wds-icon";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
-import PracticeTile from "@/components/card/PracticeTile";
-import EmptyState from "@/components/ui/EmptyState";
+import Cover from "@/components/music/Cover";
+import BottomActionArea from "@/components/ui/BottomActionArea";
 import HeaderIconButton from "@/components/ui/HeaderIconButton";
+import InitialAvatar from "@/components/ui/InitialAvatar";
+import ProgressTrack from "@/components/ui/ProgressTrack";
 import ScreenBody from "@/components/ui/ScreenBody";
-import ScreenHeader from "@/components/ui/ScreenHeader";
 import SectionHeader from "@/components/ui/SectionHeader";
 import {
   useScreenBackdrop,
   useScreenHeader,
 } from "@/components/ui/useScreenHeader";
-import CardPager from "@/features/home/components/CardPager";
-import TeamCard from "@/features/home/components/TeamCard";
-import TodayCard from "@/features/home/components/TodayCard";
-import { listPracticeRecordings } from "@/features/practice/practiceStore";
-import { formatDayShort, formatTime, isSameDay } from "@/lib/domain/format";
-import {
-  INSTRUMENT_LABEL,
-  PRACTICE_STATUS_LABEL,
-  TEAM_KIND_LABEL,
-} from "@/lib/domain/labels";
-import type { Rehearsal, Team } from "@/lib/domain/types";
-import {
-  getMyInstrumentInTeam,
-  getMyTeams,
-  getNowPlayingRecording,
-  getPerformance,
-  getRehearsals,
-  getTeam,
-  hasUnreadNotifications,
-  isPerformanceTeam,
-} from "@/mocks/selectors";
+import StreakCard from "@/features/home/components/StreakCard";
+import { useAppState } from "@/lib/course/store";
+import type { Course } from "@/lib/course/types";
 
-// Figma 01 홈(411:11056) — 다가오는 합주(오늘 합주 카드) → 내 팀(화면 폭 카드를 한 장씩 넘기고 아래
-// 페이지 점) → 다시 듣기(연습 녹음 선반). 서버 대시보드(GET /v1/dashboard)의 합주·내 팀과 연습 녹음
-// 목록을 화면 순서대로 놓는다.
-
-/** 내 팀의 아직 끝나지 않은 합주 — 시작 시각 순 */
-function getMyUpcomingRehearsals(now: Date): Rehearsal[] {
-  const myTeamIds = new Set(getMyTeams().map((team) => team.id));
-  return getRehearsals().filter(
-    (rehearsal) =>
-      myTeamIds.has(rehearsal.teamId) && new Date(rehearsal.endsAt) >= now,
+function CourseTile({ course }: { course: Course }) {
+  const navigate = useNavigate();
+  const total = course.sections.length;
+  return (
+    <WithInteraction variant="light">
+      <button
+        className="flex min-w-0 flex-col text-left"
+        onClick={() => navigate(`/course/${course.id}`)}
+        type="button"
+      >
+        <Cover
+          className="aspect-square w-full rounded-sm"
+          title={course.title}
+          tone={course.tone}
+        />
+        <Typography
+          as="span"
+          className="mt-2 w-full truncate"
+          color="semantic.label.strong"
+          variant="body1"
+          weight="bold"
+        >
+          {course.title}
+        </Typography>
+        <Typography
+          as="span"
+          color="semantic.label.alternative"
+          variant="label2"
+        >
+          {course.passedCount} / {total} 구간
+        </Typography>
+        <ProgressTrack
+          className="mt-1.5 h-1 w-full bg-press"
+          label={`${course.title} 진행`}
+          value={course.passedCount / total}
+        />
+      </button>
+    </WithInteraction>
   );
 }
 
-function teamKicker(team: Team): string {
-  if (!isPerformanceTeam(team)) return TEAM_KIND_LABEL.independent;
-  const performance =
-    team.performanceId !== null ? getPerformance(team.performanceId) : null;
-  return performance
-    ? `${TEAM_KIND_LABEL.performance} · ${performance.title}`
-    : TEAM_KIND_LABEL.performance;
-}
-
-function teamMeta(team: Team): string {
-  const part = getMyInstrumentInTeam(team);
-  const count = `멤버 ${team.members.length}명`;
-  return part ? `${INSTRUMENT_LABEL[part]} · ${count}` : count;
-}
-
-function UpcomingRehearsal() {
-  const navigate = useNavigate();
-  const now = new Date();
-  const [featured, next] = getMyUpcomingRehearsals(now);
-
-  if (!featured) {
-    return (
-      <EmptyState
-        description="팀에서 합주 일정을 잡으면 여기에 보여 드려요."
-        title="다가오는 합주가 없어요"
-      />
-    );
-  }
-
-  const team = getTeam(featured.teamId);
-  const isToday = isSameDay(new Date(featured.startsAt), now);
-  const nextTeam = next ? getTeam(next.teamId) : undefined;
-
+function EmptyCourses() {
   return (
-    <div className="px-5">
-      <TodayCard
-        label={
-          isToday
-            ? "오늘 합주"
-            : `다음 합주 · ${formatDayShort(featured.startsAt)}`
-        }
-        meta={
-          team
-            ? `${featured.place} · 멤버 ${team.members.length}명`
-            : featured.place
-        }
-        next={
-          next
-            ? `${formatDayShort(next.startsAt)} ${formatTime(next.startsAt)}${nextTeam ? ` · ${nextTeam.name}` : ""}`
-            : undefined
-        }
-        onClick={() => navigate(`/team/${featured.teamId}/schedule`)}
-        teamName={team?.name ?? featured.title}
-        time={formatTime(featured.startsAt)}
-      />
+    <div className="mx-5 flex h-33 flex-col items-center justify-center gap-1 rounded-2xl bg-surface px-5 text-center">
+      <Typography color="semantic.label.strong" variant="body1" weight="bold">
+        아직 만든 코스가 없어요
+      </Typography>
+      <Typography color="semantic.label.alternative" variant="label2">
+        악보와 mp3를 올리면 코스를 만들어 드려요
+      </Typography>
     </div>
   );
 }
 
+// 02 홈(680:11205) · 03 코스 없음(680:11867). 하단 탭 없이 헤더의 알림·설정과 코스 타일이 길목이다.
 function HomeScreen() {
   const navigate = useNavigate();
-  const unread = hasUnreadNotifications();
+  const app = useAppState();
+  const { courses, notifications, profile } = app;
+  const empty = courses.length === 0;
+  const hasUnread = notifications.some((item) => item.unread);
 
+  useScreenBackdrop("cover-red");
   useScreenHeader(
     useMemo(
       () => (
-        <ScreenHeader
-          trailing={
+        <header className="flex items-center gap-3 py-1.5 pr-2.5 pl-5">
+          <InitialAvatar name={profile.nickname} size="medium" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Typography
+              as="h1"
+              className="truncate"
+              color="semantic.label.strong"
+              variant="body1"
+              weight="bold"
+            >
+              {profile.nickname}
+            </Typography>
+            <Typography
+              as="p"
+              color="semantic.label.alternative"
+              variant="label2"
+            >
+              {empty ? "첫 코스를 만들어 보세요" : "오늘도 한 구간 연습해요"}
+            </Typography>
+          </div>
+          <div className="flex gap-2">
             <HeaderIconButton
-              dot={unread}
+              dot={hasUnread}
               icon={<IconBell />}
               label="알림"
               onClick={() => navigate("/notifications")}
             />
-          }
-          variant="home"
-        />
+            <HeaderIconButton
+              icon={<IconSetting />}
+              label="마이페이지"
+              onClick={() => navigate("/mine")}
+            />
+          </div>
+        </header>
       ),
-      [navigate, unread],
+      [empty, hasUnread, navigate, profile.nickname],
     ),
   );
-  useScreenBackdrop("stage");
-
-  const teams = getMyTeams();
-  const recordings = listPracticeRecordings();
-  const nowPlayingId = getNowPlayingRecording()?.id;
 
   return (
-    <ScreenBody>
-      <SectionHeader
-        actionLabel="전체 보기"
-        first
-        onAction={() => navigate("/schedule")}
-        title="다가오는 합주"
-      />
-      <UpcomingRehearsal />
-
-      <SectionHeader
-        actionLabel="전체 보기"
-        onAction={() => navigate("/crew?tab=team")}
-        title="내 팀"
-      />
-      {teams.length > 0 ? (
-        <CardPager label="내 팀 넘기기">
-          {teams.map((team) => (
-            <TeamCard
-              key={team.id}
-              kicker={teamKicker(team)}
-              members={team.members.map((member) => member.user)}
-              meta={teamMeta(team)}
-              name={team.name}
-              onClick={() => navigate(`/team/${team.id}`)}
-            />
-          ))}
-        </CardPager>
-      ) : (
-        <EmptyState
-          action={{ label: "팀 찾기", onClick: () => navigate("/board") }}
-          description="게시판에서 함께할 팀을 찾아보세요."
-          title="아직 함께하는 팀이 없어요"
-        />
-      )}
-
-      <SectionHeader
-        actionLabel="전체 보기"
-        onAction={() => navigate("/practice")}
-        title="다시 듣기"
-      />
-      {recordings.length > 0 ? (
-        <div className="scrollbar-hidden flex gap-3 overflow-x-auto px-5">
-          {recordings.map((recording) => (
-            <PracticeTile
-              key={recording.id}
-              meta={`${INSTRUMENT_LABEL[recording.part]} · ${PRACTICE_STATUS_LABEL[recording.status]}`}
-              onClick={() => navigate(`/practice/${recording.id}`)}
-              part={recording.part}
-              playing={recording.id === nowPlayingId}
-              title={recording.song.title}
-            />
-          ))}
+    <>
+      <ScreenBody>
+        <div className="px-5 pt-2">
+          <StreakCard app={app} />
         </div>
-      ) : (
-        <EmptyState
-          action={{
-            label: "녹음 올리기",
-            onClick: () => navigate("/practice/new"),
-          }}
-          description={"녹음을 올리면 원곡과 비교해\n다른 구간을 짚어 드려요."}
-          title="아직 분석한 연습이 없어요"
+        <SectionHeader
+          title={empty ? "내 코스" : "연습 중인 코스"}
+          trailing={
+            <Button
+              color="assistive"
+              leadingContent={<IconPlus />}
+              onClick={() => navigate("/course/new")}
+              size="small"
+              sx={{
+                backgroundColor: "var(--color-press)",
+                borderRadius: "999px",
+                color: "var(--color-label-strong)",
+              }}
+            >
+              만들기
+            </Button>
+          }
+        />
+        {empty ? (
+          <EmptyCourses />
+        ) : (
+          <div className="grid grid-cols-2 gap-x-3 gap-y-3 px-5">
+            {courses.map((course) => (
+              <CourseTile course={course} key={course.id} />
+            ))}
+          </div>
+        )}
+      </ScreenBody>
+      {empty && (
+        <BottomActionArea
+          label="코스 만들기"
+          onClick={() => navigate("/course/new")}
         />
       )}
-    </ScreenBody>
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "모여락",
   "short_name": "모여락",
-  "description": "함께 모여 무대까지, 밴드 활동을 하나의 흐름으로 이어요",
+  "description": "악보를 올리면 구간마다 연습하는 기타 코스",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
