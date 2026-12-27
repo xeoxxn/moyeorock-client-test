@@ -62,7 +62,7 @@ function OnboardingSignupScreen() {
   const signup = () => {
     navigate("/onboarding/nickname", {
       replace: true,
-      state: { nickname: name.trim() },
+      state: { loginMethod: "email", nickname: name.trim() },
     });
   };
 
@@ -71,7 +71,7 @@ function OnboardingSignupScreen() {
       <ScreenBody className="flex flex-col gap-6 px-5 pt-2">
         <div className="pb-2">
           <StepHeading
-            description="가입한 뒤 프로필을 이어서 정해요"
+            description="가입한 뒤 닉네임을 정해요"
             title="이메일로 가입"
           />
         </div>

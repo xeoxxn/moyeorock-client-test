@@ -6,7 +6,7 @@ import { registerLoginLogo, useIntroPhase } from "@/app/intro";
 import rehearsalRoomPhoto from "@/assets/photo/rehearsal-room.jpg";
 import { BrandLogoStacked } from "@/components/music/Brand";
 import { cn } from "@/lib/cn";
-import { getMe } from "@/mocks/selectors";
+import { getProfile } from "@/lib/course/store";
 
 // Figma 08 온보딩·로그인(421:13581). 헤더 없이 합주실 사진을 화면 가득 깔고 스크림(onboarding-scrim)으로
 // 어둡게 덮은 뒤, 세로 로고 + 두 줄 소개 + 아래 버튼(카카오 · 이메일 로그인 · 회원가입 링크)을 얹는다.
@@ -55,7 +55,9 @@ function OnboardingLoginScreen() {
   // 기존 회원이면 onboardingCompleted에 따라 홈/온보딩으로 간다. 목업은 신규 회원 흐름을 보여 주려고
   // 항상 신규로 보고, 카카오 닉네임 자리에 데모 사용자의 닉네임을 넘긴다.
   const startWithKakao = () => {
-    navigate("/login/terms", { state: { kakaoNickname: getMe().nickname } });
+    navigate("/login/terms", {
+      state: { kakaoNickname: getProfile().nickname },
+    });
   };
 
   return (

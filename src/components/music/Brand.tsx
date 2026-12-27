@@ -1,5 +1,4 @@
 import type { Ref } from "react";
-import logoUrl from "@/assets/brand/logo.svg";
 
 import {
   PICK_BAR_RADIUS,
@@ -13,15 +12,8 @@ import {
 import { cn } from "@/lib/cn";
 
 // Figma "Brand · System"(445:17595) — 모여락 로고. 기본 글꼴로 친 이름 대신 벡터 로고를 쓴다.
-// - BrandLogo(446:17602): 가로형(주홍 심볼 + 흰 소문자 워드마크). 홈 헤더에서 높이 24px.
 // - BrandLogoStacked(452:17877): 세로형. 스플래시·시작 화면처럼 로고가 주인공인 곳.
-// - BrandSymbol(446:17599): 기타 피크에 녹음 막대 3줄을 뚫은 심볼. 오늘 합주 카드 워터마크 등.
-
-export function BrandLogo({ className }: { className?: string }) {
-  return (
-    <img alt="moyeorock" className={cn("w-auto", className)} src={logoUrl} />
-  );
-}
+// - BrandSymbol(446:17599): 기타 피크에 녹음 막대 3줄을 뚫은 심볼. 연속 연습 카드 워터마크 등.
 
 interface BrandLogoStackedProps {
   className?: string;

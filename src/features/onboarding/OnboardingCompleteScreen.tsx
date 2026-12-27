@@ -8,14 +8,14 @@ import ScreenBody from "@/components/ui/ScreenBody";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useScreenHeader } from "@/components/ui/useScreenHeader";
 import { saveSession } from "@/lib/auth/session";
-import { getMe } from "@/mocks/selectors";
+import { getProfile } from "@/lib/course/store";
 
 // Figma 09 가입 완료(421:13717) — 오른쪽 닫기만 있는 헤더 + 가운데 주홍 체크 + "가입했어요" + 시작하기.
 // 인사말 닉네임은 방금 저장된 내 프로필(GET /users/me)에서 그린다. 온보딩 화면들로 뒤로 가지 않게
 // 닫기·시작하기 모두 홈으로 replace.
 function OnboardingCompleteScreen() {
   const navigate = useNavigate();
-  const me = getMe();
+  const profile = getProfile();
 
   // 가입·온보딩을 마쳤으니 로그인한 상태로 둔다 — 다음 실행부턴 스플래시가 바로 홈으로 간다.
   useEffect(() => {
@@ -54,7 +54,7 @@ function OnboardingCompleteScreen() {
           color="semantic.label.alternative"
           variant="body2"
         >
-          {me.nickname}님, 모여락에 오신 걸 환영해요.
+          {profile.nickname}님, 모여락에 오신 걸 환영해요.
         </Typography>
       </ScreenBody>
       <BottomActionArea
